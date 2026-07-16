@@ -1,8 +1,13 @@
 'use strict'
 
-const { iif } = require("rxjs");
-const { tap } = require('rxjs/operators');
+const { iif, of, forkJoin } = require("rxjs");
+const { tap, mergeMap, map} = require('rxjs/operators');
 const { ConsoleLogger } = require('@nebulae/backend-node-tools').log;
+const { brokerFactory } = require("@nebulae/backend-node-tools").broker;
+
+const broker = brokerFactory();
+
+const MATERIALIZED_VIEW_TOPIC = "emi-gateway-materialized-view-updates";
 
 const VehicleDA = require("./data-access/VehicleDA");
 /**
@@ -27,10 +32,18 @@ class VehicleES {
     generateEventProcessorMap() {
         return {
             'Vehicle': {
-                "VehicleModified": { fn: instance.handleVehicleModified$, instance, processOnlyOnSync: true },
+                "VehicleModified": {
+                    fn: instance.handleVehicleModified$,
+                    instance,
+                    processOnlyOnSync: true
+                },
+                "VehicleGenerated": {
+                    fn: instance.handleVehicleGenerated$,
+                    instance
+                }
             }
         }
-    };
+    }
 
     /**
      * Using the VehicleModified events restores the MaterializedView
@@ -50,6 +63,38 @@ class VehicleES {
             VehicleDA.updateVehicleFromRecovery$(aid, aggregateData, av)
         ).pipe(
             tap(() => ConsoleLogger.i(`VehicleES.handleVehicleModified: ${data.modType}: aid=${aid}, timestamp=${timestamp}`))
+        )
+    }
+
+
+    handleVehicleGenerated$({ aid, data, user, timestamp }) {
+
+        ConsoleLogger.i(
+            `VehicleGenerated recibido -> ${aid}`
+        );
+
+        return VehicleDA.createVehicle$(
+            aid,
+            {
+                name: `${data.type} ${data.powerSource}`,
+                description: JSON.stringify(data),
+                organizationId: "f3290114-8b44-4f02-a13e-ff510d185f55",
+                active: true
+            },
+            user || "generator"
+        ).pipe(
+            mergeMap(vehicle =>
+                forkJoin(
+                    of(vehicle),
+
+                    broker.send$(
+                        MATERIALIZED_VIEW_TOPIC,
+                        "GeneratorVehicleModified",
+                        vehicle
+                    )
+                )
+            ),
+            map(([vehicle]) => vehicle)
         )
     }
 }

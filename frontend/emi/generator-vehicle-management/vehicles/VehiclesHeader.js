@@ -10,6 +10,12 @@ import i18n from "../i18n";
 import _ from '@lodash';
 import { useEventCallback } from 'rxjs-hooks'
 import { debounceTime } from "rxjs/operators";
+import { useMutation } from "@apollo/react-hooks";
+import {
+    GeneratorStartGeneration,
+    GeneratorStopGeneration
+} from "../gql/Vehicle";
+
 
 function VehiclesHeader(props) {
     const dispatch = useDispatch();
@@ -23,10 +29,33 @@ function VehiclesHeader(props) {
 
     const T = new MDText(i18n.get(user.locale));
 
+    const [startGeneration] = useMutation(
+        GeneratorStartGeneration({}).mutation
+    );
+
+    const [stopGeneration] = useMutation(
+        GeneratorStopGeneration({}).mutation
+    );
+
     function handleSearchChange(evt) {
         keywordCallBack(evt.target.value);
         setSearchText(evt.target.value);
     }
+
+
+    function handleStartGeneration() {
+        startGeneration()
+            .then(console.log)
+            .catch(console.error);
+    }
+
+    function handleStopGeneration() {
+        stopGeneration()
+            .then(console.log)
+            .catch(console.error);
+    }
+
+
     useEffect(() => {
         if (keyword !== undefined && keyword !== null)
             dispatch(Actions.setVehiclesFilterName(keyword))
@@ -81,6 +110,27 @@ function VehiclesHeader(props) {
                 <Button component={Link} to="/vehicle-mng/vehicles/new" className="whitespace-no-wrap" variant="contained">
                     <span className="hidden sm:flex">{T.translate("vehicles.add_new_vehicle")}</span>
                     <span className="flex sm:hidden">{T.translate("vehicles.add_new_vehicle_short")}</span>
+                </Button>
+            </FuseAnimate>
+            <FuseAnimate animation="transition.slideRightIn" delay={350}>
+                <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleStartGeneration}
+                    style={{ marginLeft: 8 }}
+                >
+                    Iniciar
+                </Button>
+            </FuseAnimate>
+
+            <FuseAnimate animation="transition.slideRightIn" delay={400}>
+                <Button
+                    variant="contained"
+                    color="secondary"
+                    onClick={handleStopGeneration}
+                    style={{ marginLeft: 8 }}
+                >
+                    Detener
                 </Button>
             </FuseAnimate>
         </div>

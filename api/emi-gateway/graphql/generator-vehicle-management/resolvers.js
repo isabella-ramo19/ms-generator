@@ -90,6 +90,30 @@ module.exports = {
         GeneratorDeleteVehicles(root, args, context) {
             return sendToBackEndHandler$(root, args, context, WRITE_ROLES, 'mutation', 'Vehicle', 'GeneratorDeleteVehicles').toPromise();
         },
+        GeneratorStartGeneration(root, args, context) {
+            return sendToBackEndHandler$(
+                root,
+                args,
+                context,
+                WRITE_ROLES,
+                'mutation',
+                'Vehicle',
+                'GeneratorStartGeneration'
+            ).toPromise();
+        },
+
+        GeneratorStopGeneration(root, args, context) {
+            return sendToBackEndHandler$(
+                root,
+                args,
+                context,
+                WRITE_ROLES,
+                'mutation',
+                'Vehicle',
+                'GeneratorStopGeneration'
+            ).toPromise();
+        },
+
     },
 
     //// SUBSCRIPTIONS ///////
@@ -114,6 +138,9 @@ module.exports = {
                         : false;
                 }
             )
+        },
+        VehicleGenerated: {
+            subscribe: () => pubsub.asyncIterator("VehicleGenerated")
         }
     }
 };
@@ -130,6 +157,15 @@ const eventDescriptors = [
             console.log(`Error processing ${descriptor.backendEventName}`), // OPTIONAL, only use if needed
         onEvent: (evt, descriptor) =>
             console.log(`Event of type  ${descriptor.backendEventName} arrived`) // OPTIONAL, only use if needed
+    },
+    {
+        backendEventName: "VehicleGenerated",
+        gqlSubscriptionName: "VehicleGenerated",
+        dataExtractor: evt => evt.data,
+        onError: (error, descriptor) =>
+            console.log(`Error processing ${descriptor.backendEventName}`),
+        onEvent: (evt, descriptor) =>
+            console.log(`Event of type ${descriptor.backendEventName} arrived`)
     }
 ];
 

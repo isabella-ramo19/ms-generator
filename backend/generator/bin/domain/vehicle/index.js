@@ -1,16 +1,21 @@
 "use strict";
 
-const { empty, Observable } = require("rxjs");
+const { empty, Observable, concat } = require("rxjs");
+
 
 const VehicleCRUD = require("./VehicleCRUD")();
 const VehicleES = require("./VehicleES")();
+const VehicleGenerator = require("./VehicleGenerator")();
 const DataAcess = require("./data-access/");
 
 module.exports = {
   /**
    * domain start workflow
    */
-  start$: DataAcess.start$,
+  start$: concat(
+    DataAcess.start$,
+    VehicleGenerator.start$
+  ),
   /**
    * start for syncing workflow
    * @returns {Observable}
@@ -25,7 +30,10 @@ module.exports = {
    * Stop workflow
    * @returns {Observable}
    */
-  stop$: DataAcess.stop$,
+  stop$: concat(
+    VehicleGenerator.stop$,
+    DataAcess.stop$
+  ),
   /**
    * @returns {VehicleCRUD}
    */

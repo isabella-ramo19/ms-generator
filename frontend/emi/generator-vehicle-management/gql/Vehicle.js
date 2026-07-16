@@ -50,13 +50,53 @@ export const GeneratorDeleteVehicle = (variables) => ({
 
 export const GeneratorUpdateVehicle = (variables) => ({
     mutation: gql`
-            ,mutation  GeneratorUpdateVehicle($id: ID!,$input: GeneratorVehicleInput!, $merge: Boolean!){
+            mutation  GeneratorUpdateVehicle($id: ID!,$input: GeneratorVehicleInput!, $merge: Boolean!){
                 GeneratorUpdateVehicle(id:$id, input: $input, merge:$merge ){
                     id,organizationId,name,description,active
                 }
             }`,
     variables
 })
+
+
+export const GeneratorStartGeneration = (variables) => ({
+    mutation: gql`
+        mutation GeneratorStartGeneration {
+            GeneratorStartGeneration {
+                code
+                message
+            }
+        }
+    `,
+    variables
+});
+
+export const GeneratorStopGeneration = (variables) => ({
+    mutation: gql`
+        mutation GeneratorStopGeneration {
+            GeneratorStopGeneration {
+                code
+                message
+            }
+        }
+    `,
+    variables
+});
+
+export const onVehicleGenerated = () => ([
+    gql`
+        subscription {
+            VehicleGenerated {
+                type
+                powerSource
+                hp
+                year
+                topSpeed
+            }
+        }
+    `,
+    {}
+]);
 
 export const onGeneratorVehicleModified = (variables) => ([
     gql`subscription onGeneratorVehicleModified($id:ID!){

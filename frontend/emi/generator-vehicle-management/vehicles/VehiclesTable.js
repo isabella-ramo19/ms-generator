@@ -9,6 +9,7 @@ import { useSubscription } from "@apollo/react-hooks";
 import { MDText } from 'i18n-react';
 import i18n from "../i18n";
 import { onGeneratorVehicleModified } from "../gql/Vehicle";
+import { FixedSizeList as List } from "react-window";
 
 function VehiclesTable(props) {
     const dispatch = useDispatch();

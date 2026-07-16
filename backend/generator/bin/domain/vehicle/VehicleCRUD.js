@@ -13,6 +13,7 @@ const { brokerFactory } = require("@nebulae/backend-node-tools").broker;
 const broker = brokerFactory();
 const eventSourcing = require("../../tools/event-sourcing").eventSourcing;
 const VehicleDA = require("./data-access/VehicleDA");
+const VehicleGenerator = require("./VehicleGenerator")();
 
 const READ_ROLES = ["VEHICLE_READ"];
 const WRITE_ROLES = ["VEHICLE_WRITE"];
@@ -43,8 +44,26 @@ class VehicleCRUD {
         "emigateway.graphql.query.GeneratorVehicleListing": { fn: instance.getGeneratorVehicleListing$, instance, jwtValidation: { roles: READ_ROLES, attributes: REQUIRED_ATTRIBUTES } },
         "emigateway.graphql.query.GeneratorVehicle": { fn: instance.getVehicle$, instance, jwtValidation: { roles: READ_ROLES, attributes: REQUIRED_ATTRIBUTES } },
         "emigateway.graphql.mutation.GeneratorCreateVehicle": { fn: instance.createVehicle$, instance, jwtValidation: { roles: WRITE_ROLES, attributes: REQUIRED_ATTRIBUTES } },
-        "emigateway.graphql.mutation.GeneratorUpdateVehicle": { fn: instance.updateVehicle$, jwtValidation: { roles: WRITE_ROLES, attributes: REQUIRED_ATTRIBUTES } },
-        "emigateway.graphql.mutation.GeneratorDeleteVehicles": { fn: instance.deleteVehicles$, jwtValidation: { roles: WRITE_ROLES, attributes: REQUIRED_ATTRIBUTES } },
+        "emigateway.graphql.mutation.GeneratorUpdateVehicle": { fn: instance.updateVehicle$, instance, jwtValidation: { roles: WRITE_ROLES, attributes: REQUIRED_ATTRIBUTES } },
+        "emigateway.graphql.mutation.GeneratorDeleteVehicles": { fn: instance.deleteVehicles$, instance, jwtValidation: { roles: WRITE_ROLES, attributes: REQUIRED_ATTRIBUTES } },
+        "emigateway.graphql.mutation.GeneratorStartGeneration": {
+          fn: instance.startGeneration$,
+          instance,
+          jwtValidation: {
+            roles: WRITE_ROLES,
+            attributes: REQUIRED_ATTRIBUTES
+          }
+        },
+
+        "emigateway.graphql.mutation.GeneratorStopGeneration": {
+          fn: instance.stopGeneration$,
+          instance,
+          jwtValidation: {
+            roles: WRITE_ROLES,
+            attributes: REQUIRED_ATTRIBUTES
+          }
+        },
+
       }
     }
   };
@@ -143,6 +162,36 @@ class VehicleCRUD {
       map(([cqrsResponse, brokerRes]) => cqrsResponse),
       catchError(err => iif(() => err.name === 'MongoTimeoutError', throwError(err), CqrsResponseHelper.handleError$(err)))
     );
+  }
+
+
+  /**
+ * Starts vehicle generation
+ */
+  startGeneration$({ args }, authToken) {
+    ConsoleLogger.i(">>> startGeneration$ fue ejecutado");
+
+    VehicleGenerator.startGeneration();
+
+    return CqrsResponseHelper.buildSuccessResponse$({
+      code: 200,
+      message: "Vehicle generation started"
+    });
+
+  }
+
+  /**
+   * Stops vehicle generation
+   */
+  stopGeneration$({ args }, authToken) {
+
+    VehicleGenerator.stopGeneration();
+
+    return CqrsResponseHelper.buildSuccessResponse$({
+      code: 200,
+      message: "Vehicle generation stopped"
+    });
+
   }
 
 
