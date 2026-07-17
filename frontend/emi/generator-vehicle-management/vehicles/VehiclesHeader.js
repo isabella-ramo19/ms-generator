@@ -15,6 +15,7 @@ import {
     GeneratorStartGeneration,
     GeneratorStopGeneration
 } from "../gql/Vehicle";
+import { useQuery } from "@apollo/react-hooks";
 
 
 function VehiclesHeader(props) {
@@ -36,6 +37,8 @@ function VehiclesHeader(props) {
     const [stopGeneration] = useMutation(
         GeneratorStopGeneration({}).mutation
     );
+
+ 
 
     function handleSearchChange(evt) {
         keywordCallBack(evt.target.value);
@@ -75,43 +78,15 @@ function VehiclesHeader(props) {
 
             <div className="flex items-center">
                 <FuseAnimate animation="transition.expandIn" delay={300}>
-                    <Icon className="text-32 mr-0 sm:mr-12">business</Icon>
+                    <Icon className="text-32 mr-0 sm:mr-12">commute</Icon>
                 </FuseAnimate>
                 <FuseAnimate animation="transition.slideLeftIn" delay={300}>
-                    <Typography className="hidden sm:flex" variant="h6">{T.translate("vehicles.vehicles")} </Typography>
+                    <Typography className="hidden sm:flex" variant="h5">
+                        {T.translate("vehicles.generator_title")}
+                    </Typography>
                 </FuseAnimate>
             </div>
 
-            <div className="flex flex-1 items-center justify-center px-12">
-
-                <ThemeProvider theme={mainTheme}>
-                    <FuseAnimate animation="transition.slideDownIn" delay={300}>
-                        <Paper className="flex items-center w-full max-w-512 px-8 py-4 rounded-8" elevation={1}>
-
-                            <Icon className="mr-8" color="action">search</Icon>
-
-                            <Input
-                                placeholder={T.translate("vehicles.search")}
-                                className="flex flex-1"
-                                disableUnderline
-                                fullWidth
-                                value={searchText}
-                                inputProps={{
-                                    'aria-label': 'Search'
-                                }}
-                                onChange={handleSearchChange}
-                            />
-                        </Paper>
-                    </FuseAnimate>
-                </ThemeProvider>
-
-            </div>
-            <FuseAnimate animation="transition.slideRightIn" delay={300}>
-                <Button component={Link} to="/vehicle-mng/vehicles/new" className="whitespace-no-wrap" variant="contained">
-                    <span className="hidden sm:flex">{T.translate("vehicles.add_new_vehicle")}</span>
-                    <span className="flex sm:hidden">{T.translate("vehicles.add_new_vehicle_short")}</span>
-                </Button>
-            </FuseAnimate>
             <FuseAnimate animation="transition.slideRightIn" delay={350}>
                 <Button
                     variant="contained"
@@ -119,7 +94,7 @@ function VehiclesHeader(props) {
                     onClick={handleStartGeneration}
                     style={{ marginLeft: 8 }}
                 >
-                    Iniciar
+                    {T.translate("vehicles.start")}
                 </Button>
             </FuseAnimate>
 
@@ -130,10 +105,21 @@ function VehiclesHeader(props) {
                     onClick={handleStopGeneration}
                     style={{ marginLeft: 8 }}
                 >
-                    Detener
+                    {T.translate("vehicles.stop")}
                 </Button>
             </FuseAnimate>
+            <div style={{ marginLeft: 30 }}>
+
+                <Typography variant="body1">
+                    <strong>{T.translate("vehicles.status")}:
+                    </strong> {T.translate("vehicles.running")}
+                </Typography>
+
+            </div>
+
+
         </div>
+
     );
 }
 

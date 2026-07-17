@@ -60,12 +60,18 @@ class VehicleDA {
     const { page = 0, count = 10 } = pagination;
 
     const query = this.generateListingQuery(filter);    
-    const projection = { name: 1, active: 1 };
+    const projection = {
+    name: 1,
+    description: 1,
+    active: 1,
+    organizationId: 1,
+    metadata: 1
+};
 
     let cursor = collection
-      .find(query, { projection })
-      .skip(count * page)
-      .limit(count);
+    .find(query)
+    .skip(count * page)
+    .limit(count);
 
     const sort = {};
     if (sortInput) {

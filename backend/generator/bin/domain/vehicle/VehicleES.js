@@ -69,9 +69,6 @@ class VehicleES {
 
     handleVehicleGenerated$({ aid, data, user, timestamp }) {
 
-        ConsoleLogger.i(
-            `VehicleGenerated recibido -> ${aid}`
-        );
 
         return VehicleDA.createVehicle$(
             aid,

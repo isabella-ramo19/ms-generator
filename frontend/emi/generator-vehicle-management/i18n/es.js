@@ -5,15 +5,30 @@ export default {
   },
   vehicles: {
     vehicles: 'Vehicles',
+    generator_title: 'Generador de Flota Vehicular',
+    generated_realtime: "Vehículos Generados en Tiempo Real",
     search: 'Búsqueda rápida por nombre',
     add_new_vehicle: 'Agregar Nueva',
     add_new_vehicle_short: 'Agregar',
+    start: 'Iniciar Simulación',
+    stop: 'Detener Simulación',
+    status: 'Estado',
+    running: 'Corriendo...',
+    stopped: 'Detenido',
+
+    generated_vehicles: 'Vehículos Generados',
+    year: 'Año',
+    type: 'Tipo',
+    horsepower: 'Potencia (HP)',
+    top_speed: 'Vel. Máxima (km/h)',
+    power_source: 'Fuente de energía',
     rows_per_page: 'Filas por página:',
     of: 'de',
     remove: 'Eliminar',
     table_colums: {
       name: 'Nombre',
-      active: 'Activo'
+      active: 'Activo',
+
     },
     remove_dialog_title: "¿Desea eliminar las vehicles seleccionadas?",
     remove_dialog_description: "Esta acción no se puede deshacer",

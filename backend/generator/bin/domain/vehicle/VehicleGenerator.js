@@ -71,7 +71,6 @@ class VehicleGenerator {
      * Se ejecuta cuando inicia el microservicio.
      */
     get start$() {
-        ConsoleLogger.i("VehicleGenerator started");
         return EMPTY;
     }
 
@@ -79,7 +78,7 @@ class VehicleGenerator {
      * Se ejecuta cuando el microservicio se detiene.
      */
     startGeneration() {
-        ConsoleLogger.i(">>> Entró a VehicleGenerator.startGeneration()");
+
         if (this.running) {
             return;
         }
@@ -87,8 +86,6 @@ class VehicleGenerator {
         this.running = true;
 
         this.stopGeneration$ = new Subject();
-
-        ConsoleLogger.i("Vehicle generation started");
 
         this.generatorSubscription = interval(50)
             .pipe(
@@ -126,6 +123,14 @@ class VehicleGenerator {
                     () => ConsoleLogger.i("VehicleGenerated event stored"),
                     err => ConsoleLogger.e(err)
                 );
+                broker.send$(
+                    "fleet/vehicles/generated",
+                    "VehicleGenerated",
+                    event
+                ).subscribe(
+                    () => ConsoleLogger.i("VehicleGenerated MQTT published"),
+                    err => ConsoleLogger.e(err)
+                );
             });
 
     }
@@ -134,7 +139,6 @@ class VehicleGenerator {
      * Detiene la generación de vehículos.
      */
     stopGeneration() {
-        ConsoleLogger.i(">>> Entró a VehicleGenerator.stopGeneration()");
         if (!this.running) {
             return;
         }
@@ -149,7 +153,6 @@ class VehicleGenerator {
             this.generatorSubscription = null;
         }
 
-        ConsoleLogger.i("Vehicle generation stopped");
 
     }
 }

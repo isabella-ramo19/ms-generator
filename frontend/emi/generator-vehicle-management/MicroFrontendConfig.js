@@ -32,7 +32,7 @@ export const MicroFrontendConfig = {
             children: [{
                 'id': 'generator-vehicle-management',
                 'type': 'item',
-                'icon': 'business',
+                'icon': 'commute',
                 'url': '/vehicle-mng',
                 'priority': 2000,
                 auth

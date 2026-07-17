@@ -5,7 +5,7 @@ export const GeneratorVehicleListing = (variables) => ({
             query GeneratorVehicleListing($filterInput:GeneratorVehicleFilterInput ,$paginationInput:GeneratorVehiclePaginationInput,$sortInput:GeneratorVehicleSortInput){
                 GeneratorVehicleListing(filterInput:$filterInput,paginationInput:$paginationInput,sortInput:$sortInput){
                     listing{
-                       id,name,active,
+                       id,name,description,active,organizationId,
                     },
                     queryTotalResultCount
                 }

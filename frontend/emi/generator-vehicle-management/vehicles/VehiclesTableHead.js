@@ -25,23 +25,43 @@ function VehiclesTableHead(props) {
     const classes = useStyles(props);
     const [selectedVehiclesMenu, setSelectedVehiclesMenu] = useState(null);
 
-
     const rows = [
-        {
-            id: 'name',
-            align: 'left',
-            disablePadding: false,
-            label: T.translate("vehicles.table_colums.name"),
-            sort: true
-        },
-        {
-            id: 'active',
-            align: 'right',
-            disablePadding: false,
-            label: T.translate("vehicles.table_colums.active"),
-            sort: true
-        }
-    ];
+    {
+        id: 'year',
+        label: T.translate("vehicles.year"),
+        align: 'left',
+        disablePadding: false,
+        sort: false
+    },
+    {
+        id: 'type',
+        label: T.translate("vehicles.type"),
+        align: 'left',
+        disablePadding: false,
+        sort: false
+    },
+    {
+        id: 'hp',
+        label: T.translate("vehicles.horsepower"),
+        align: 'right',
+        disablePadding: false,
+        sort: false
+    },
+    {
+        id: 'topSpeed',
+        label: T.translate("vehicles.top_speed"),
+        align: 'right',
+        disablePadding: false,
+        sort: false
+    },
+    {
+        id: 'powerSource',
+        label: T.translate("vehicles.power_source"),
+        align: 'left',
+        disablePadding: false,
+        sort: false
+    },
+];
 
     const createSortHandler = property => event => {
         props.onRequestSort(event, property);

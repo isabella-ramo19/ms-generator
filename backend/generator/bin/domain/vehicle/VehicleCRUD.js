@@ -169,7 +169,6 @@ class VehicleCRUD {
  * Starts vehicle generation
  */
   startGeneration$({ args }, authToken) {
-    ConsoleLogger.i(">>> startGeneration$ fue ejecutado");
 
     VehicleGenerator.startGeneration();
 

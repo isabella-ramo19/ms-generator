@@ -10,6 +10,7 @@ import { MDText } from 'i18n-react';
 import i18n from "../i18n";
 import { onGeneratorVehicleModified } from "../gql/Vehicle";
 import { FixedSizeList as List } from "react-window";
+import { Typography } from "@material-ui/core";
 
 function VehiclesTable(props) {
     const dispatch = useDispatch();
@@ -25,9 +26,9 @@ function VehiclesTable(props) {
         dispatch(Actions.setVehiclesFilterOrganizationId(user.selectedOrganization.id));
     }, [user.selectedOrganization]);
     useEffect(() => {
-        if (filters.organizationId){
+        if (filters.organizationId) {
             dispatch(Actions.getVehicles({ filters, order, page, rowsPerPage }));
-        }            
+        }
     }, [dispatch, filters, order, page, rowsPerPage, onGeneratorVehicleModifiedData.data]);
 
 
@@ -93,6 +94,15 @@ function VehiclesTable(props) {
     return (
         <div className="w-full flex flex-col">
 
+            <Typography
+                variant="h4"
+                className="flex items-center justify-center w-full mb-16"
+            >
+                {T.translate("vehicles.generated_realtime")}
+
+            </Typography>
+
+
             <FuseScrollbars className="flex-grow overflow-x-auto">
 
                 <Table className="min-w-xs" aria-labelledby="tableTitle">
@@ -110,6 +120,9 @@ function VehiclesTable(props) {
                         {
                             vehicles.map(n => {
                                 const isSelected = selected.indexOf(n.id) !== -1;
+                                const vehicleInfo = n.description
+                                    ? JSON.parse(n.description)
+                                    : {};
                                 return (
                                     <TableRow
                                         className="h-64 cursor-pointer"
@@ -129,22 +142,26 @@ function VehiclesTable(props) {
                                             />
                                         </TableCell>
 
-
-                                        <TableCell component="th" scope="row">
-                                            {n.name}
+                                        <TableCell>
+                                            {vehicleInfo.year}
                                         </TableCell>
 
-
-                                        <TableCell component="th" scope="row" align="right">
-                                            {n.active ?
-                                                (
-                                                    <Icon className="text-green text-20">check_circle</Icon>
-                                                ) :
-                                                (
-                                                    <Icon className="text-red text-20">remove_circle</Icon>
-                                                )
-                                            }
+                                        <TableCell>
+                                            {vehicleInfo.type}
                                         </TableCell>
+
+                                        <TableCell align="right">
+                                            {vehicleInfo.hp}
+                                        </TableCell>
+
+                                        <TableCell align="right">
+                                            {vehicleInfo.topSpeed}
+                                        </TableCell>
+
+                                        <TableCell>
+                                            {vehicleInfo.powerSource}
+                                        </TableCell>
+
                                     </TableRow>
                                 );
                             })}
